@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Обратная связь - Виртуальный консультант{% endblock %}
+
+{% block content %}
+<div class="feedback-page">
+    <div class="admin-header">
+        <div class="admin-header-content">
+            <h1 class="admin-title">Обратная связь</h1>
+            <p class="admin-subtitle">Свяжитесь с нами по любым вопросам</p>
+        </div>
+    </div>
+
+    <div class="feedback-form-container">
+    <form method="post" class="feedback-form">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div class="alert alert-error">
+                <ul>
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="id_name">Имя *</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="error-text">{{ form.name.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">Email *</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div class="error-text">{{ form.email.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_subject">Тема *</label>
+            {{ form.subject }}
+            {% if form.subject.errors %}
+                <div class="error-text">{{ form.subject.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_message">Сообщение *</label>
+            {{ form.message }}
+            {% if form.message.errors %}
+                <div class="error-text">{{ form.message.errors }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Отправить</button>
+    </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}

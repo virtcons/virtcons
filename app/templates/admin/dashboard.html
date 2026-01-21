@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Админ-панель - Виртуальный консультант{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <div class="admin-header-content">
+            <h1 class="admin-title">Админ-панель</h1>
+            <p class="admin-subtitle">Панель управления системой</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-card-users">
+            <div class="stat-card-background"></div>
+            <div class="stat-content">
+                <div class="stat-icon-wrapper">
+                    <div class="stat-icon">👥</div>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value">{{ stats.total_users }}</div>
+                    <div class="stat-label">Всего пользователей</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-feedback">
+            <div class="stat-card-background"></div>
+            <div class="stat-content">
+                <div class="stat-icon-wrapper">
+                    <div class="stat-icon">📧</div>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value">{{ stats.total_feedback }}</div>
+                    <div class="stat-label">Обращений</div>
+                    {% if stats.unread_feedback > 0 %}
+                        <div class="stat-badge">{{ stats.unread_feedback }} новых</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-files">
+            <div class="stat-card-background"></div>
+            <div class="stat-content">
+                <div class="stat-icon-wrapper">
+                    <div class="stat-icon">📁</div>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value">{{ stats.total_files }}</div>
+                    <div class="stat-label">Файлов в базе</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="admin-links">
+        <a href="{% url 'admin_users' %}" class="admin-link-card">
+            <div class="admin-link-icon">👥</div>
+            <div class="admin-link-content">
+                <h3>Управление пользователями</h3>
+                <p>Просмотр и редактирование пользователей, назначение администраторов</p>
+            </div>
+            <div class="admin-link-arrow">→</div>
+        </a>
+        
+        <a href="{% url 'admin_feedback' %}" class="admin-link-card">
+            <div class="admin-link-icon">📧</div>
+            <div class="admin-link-content">
+                <h3>Обратная связь</h3>
+                <p>Просмотр обращений от пользователей</p>
+            </div>
+            <div class="admin-link-arrow">→</div>
+        </a>
+        
+        <a href="{% url 'admin_files' %}" class="admin-link-card">
+            <div class="admin-link-icon">📁</div>
+            <div class="admin-link-content">
+                <h3>Управление файлами</h3>
+                <p>Редактирование файлов из базы данных RAG</p>
+            </div>
+            <div class="admin-link-arrow">→</div>
+        </a>
+        
+        <a href="{% url 'admin_logs_view' %}" class="admin-link-card">
+            <div class="admin-link-icon">📝</div>
+            <div class="admin-link-content">
+                <h3>Логи консультанта</h3>
+                <p>Просмотр и управление логами обратной связи (logs.txt)</p>
+            </div>
+            <div class="admin-link-arrow">→</div>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}

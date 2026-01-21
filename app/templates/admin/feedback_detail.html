@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Обращение #{{ feedback.id }} - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Обращение #{{ feedback.id }}</h2>
+    <p class="subtitle">Детали обращения</p>
+</div>
+
+<div class="feedback-detail-container">
+    <div class="feedback-detail-card">
+        <div class="detail-row">
+            <strong>Имя:</strong>
+            <span>{{ feedback.name }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <strong>Email:</strong>
+            <span><a href="mailto:{{ feedback.email }}">{{ feedback.email }}</a></span>
+        </div>
+        
+        <div class="detail-row">
+            <strong>Тема:</strong>
+            <span>{{ feedback.subject }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <strong>Дата:</strong>
+            <span>{{ feedback.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <strong>Статус:</strong>
+            <span>
+                {% if feedback.is_read %}
+                    <span class="badge badge-read">Прочитано</span>
+                {% else %}
+                    <span class="badge badge-unread">Новое</span>
+                {% endif %}
+            </span>
+        </div>
+        
+        <div class="detail-message">
+            <strong>Сообщение:</strong>
+            <div class="message-content">{{ feedback.message|linebreaks }}</div>
+        </div>
+    </div>
+    
+    <div class="admin-actions">
+        <a href="{% url 'admin_feedback' %}" class="btn btn-secondary">Назад к списку</a>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">В панель</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}

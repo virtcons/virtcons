@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Чат-консультант - Виртуальный консультант{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/chatbot.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="chatbot-wrapper">
+    <!-- Боковое меню с чатами -->
+    <div class="chat-sidebar" id="chatSidebar">
+        <div class="sidebar-header">
+            <h3>Мои чаты</h3>
+            <button class="btn-new-chat" id="btnNewChat" title="Новый чат">+</button>
+        </div>
+        <div class="chats-list" id="chatsList">
+            {% for chat in chats %}
+            <div class="chat-item {% if current_chat.id == chat.id %}active{% endif %}" data-chat-id="{{ chat.id }}">
+                <a href="{% url 'chatbot_chat' chat.id %}" class="chat-link">
+                    <div class="chat-title">{{ chat.title }}</div>
+                    <div class="chat-date">{{ chat.updated_at|date:"d.m.Y H:i" }}</div>
+                </a>
+                <button class="chat-delete" data-chat-id="{{ chat.id }}" title="Удалить чат">×</button>
+            </div>
+            {% empty %}
+            <div class="no-chats">Нет сохраненных чатов</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Основная область чата -->
+    <div class="chatbot-container">
+        <div class="chat-messages" id="chatMessages">
+            {% if chat_messages %}
+                {% for msg in chat_messages %}
+                <div class="message {{ msg.role }}" data-message-id="{{ msg.id }}">
+                    <div class="message-header">{% if msg.role == 'user' %}Вы{% else %}Консультант:{% endif %}</div>
+                    <div class="message-content">
+                        {% if msg.role == 'bot' %}
+                            <div class="bot-message-content">{{ msg.content|safe }}</div>
+                        {% else %}
+                            {{ msg.content }}
+                        {% endif %}
+                    </div>
+                    {% if msg.role == 'bot' %}
+                    <div class="message-feedback" data-message-id="msg_{{ msg.id }}" data-bot-message="{{ msg.content|escapejs }}">
+                        <button class="feedback-btn feedback-like">👍</button>
+                        <button class="feedback-btn feedback-dislike">👎</button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="message bot">
+                    <div class="message-header">Консультант:</div>
+                    <div class="message-content">Здравствуйте! Я виртуальный консультант. Чем могу помочь?</div>
+                </div>
+            {% endif %}
+        </div>
+
+        <form class="chat-input-form" id="chatForm" data-api-url="{% url 'chatbot_api' %}" data-chat-id="{% if current_chat %}{{ current_chat.id }}{% endif %}">
+            {% csrf_token %}
+            <input type="text" class="chat-input" id="userInput" placeholder="Введите ваш вопрос..." required>
+            <button type="submit" class="btn btn-send">Отправить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% load static %}
+<script src="{% static 'js/chatbot.js' %}"></script>
+{% endblock %}

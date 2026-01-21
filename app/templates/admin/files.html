@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Управление файлами - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="admin-header-content">
+        <h1 class="admin-title">Управление файлами</h1>
+        <p class="admin-subtitle">Файлы из базы данных RAG</p>
+    </div>
+</div>
+
+<div class="admin-actions-top">
+    <a href="{% url 'admin_file_add' %}" class="btn btn-primary">+ Загрузить файл</a>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Назад в панель</a>
+</div>
+
+<!-- Файлы из Gigachat API -->
+{% if gigachat_files %}
+<div class="files-section">
+    <div class="section-title-row">
+        <h3 class="section-title">Файлы из Gigachat API</h3>
+        <span class="storage-indicator-inline">{{ total_size|to_mb }} / {{ limit_mb }} МБ</span>
+    </div>
+    <div class="admin-table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>File ID</th>
+                    <th>Название файла</th>
+                    <th>Размер</th>
+                    <th>Назначение</th>
+                    <th>Политика доступа</th>
+                    <th>Дата создания</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in gigachat_files %}
+                <tr>
+                    <td><code>{{ file.id|truncatechars:36 }}</code></td>
+                    <td>{{ file.filename|default:"Без названия" }}</td>
+                    <td>
+                        {% if file.bytes %}
+                            {{ file.bytes|to_mb }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-purpose">{{ file.purpose|default:"-" }}</span>
+                    </td>
+                    <td>
+                        {% if file.access_policy == 'private' %}
+                            <span class="badge badge-private">Приватный</span>
+                        {% elif file.access_policy == 'public' %}
+                            <span class="badge badge-public">Публичный</span>
+                        {% else %}
+                            <span class="badge badge-inactive">{{ file.access_policy|default:"-" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if file.created_at_datetime %}
+                            {{ file.created_at_datetime|date:"d.m.Y H:i" }}
+                        {% elif file.created_at %}
+                            {{ file.created_at|date:"d.m.Y H:i" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_file_delete' file.id %}" class="btn btn-sm btn-danger">Удалить</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="files-section">
+    <div class="admin-table-container">
+        <p class="text-center">Файлы не найдены</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}

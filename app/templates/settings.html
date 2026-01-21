@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+
+{% block title %}Настройки - Виртуальный консультант{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <div class="admin-header">
+        <div class="admin-header-content">
+            <h1 class="admin-title">Настройки</h1>
+            <p class="admin-subtitle">Управление вашим аккаунтом</p>
+        </div>
+    </div>
+
+    <div class="settings-container">
+        <div class="settings-tabs">
+            <button class="settings-tab {% if not active_tab or active_tab == 'account' %}active{% endif %}" onclick="showTab('account')">
+                <span class="tab-icon">👤</span>
+                <span>Информация об аккаунте</span>
+            </button>
+            <button class="settings-tab {% if active_tab == 'password' %}active{% endif %}" onclick="showTab('password')">
+                <span class="tab-icon">🔒</span>
+                <span>Смена пароля</span>
+            </button>
+            <button class="settings-tab {% if active_tab == 'email' %}active{% endif %}" onclick="showTab('email')">
+                <span class="tab-icon">📧</span>
+                <span>Смена email</span>
+            </button>
+        </div>
+
+        <div class="settings-content">
+            <!-- Информация об аккаунте -->
+            <div id="tab-account" class="settings-tab-content {% if not active_tab or active_tab == 'account' %}active{% endif %}">
+                <div class="settings-section">
+                    <h3>Информация об аккаунте</h3>
+                    <div class="account-info">
+                        <div class="info-row">
+                            <span class="info-label">Имя пользователя:</span>
+                            <span class="info-value">{{ user.username }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">{{ user.email|default:"Не указан" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Роль:</span>
+                            <span class="info-value">
+                                {% if user.is_administrator %}
+                                    <span class="badge badge-admin">Администратор</span>
+                                {% else %}
+                                    <span class="badge badge-user">Пользователь</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Дата регистрации:</span>
+                            <span class="info-value">{{ user.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-form-section">
+                        <h4>Редактировать имя и фамилию</h4>
+                        <form method="post" action="{% url 'settings_change_name' %}" class="settings-form">
+                            {% csrf_token %}
+                            
+                            {% if name_form.errors %}
+                                <div class="alert alert-error">
+                                    <ul>
+                                        {% for field, errors in name_form.errors.items %}
+                                            {% for error in errors %}
+                                                <li>{{ error }}</li>
+                                            {% endfor %}
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="form-group">
+                                <label for="id_first_name">Имя</label>
+                                {{ name_form.first_name }}
+                                {% if name_form.first_name.errors %}
+                                    <div class="error-text">{{ name_form.first_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="id_last_name">Фамилия</label>
+                                {{ name_form.last_name }}
+                                {% if name_form.last_name.errors %}
+                                    <div class="error-text">{{ name_form.last_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Смена пароля -->
+            <div id="tab-password" class="settings-tab-content {% if active_tab == 'password' %}active{% endif %}">
+                <div class="settings-section">
+                    <h3>Смена пароля</h3>
+                    <form method="post" action="{% url 'settings_change_password' %}" class="settings-form">
+                        {% csrf_token %}
+                        
+                        {% if password_form.errors %}
+                            <div class="alert alert-error">
+                                <ul>
+                                    {% for field, errors in password_form.errors.items %}
+                                        {% for error in errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="form-group">
+                            <label for="id_old_password">Текущий пароль</label>
+                            {{ password_form.old_password }}
+                            {% if password_form.old_password.errors %}
+                                <div class="error-text">{{ password_form.old_password.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_new_password1">Новый пароль</label>
+                            {{ password_form.new_password1 }}
+                            {% if password_form.new_password1.help_text %}
+                                <div class="form-text">{{ password_form.new_password1.help_text|safe }}</div>
+                            {% endif %}
+                            {% if password_form.new_password1.errors %}
+                                <div class="error-text">{{ password_form.new_password1.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_new_password2">Подтвердите новый пароль</label>
+                            {{ password_form.new_password2 }}
+                            {% if password_form.new_password2.errors %}
+                                <div class="error-text">{{ password_form.new_password2.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Изменить пароль</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Смена email -->
+            <div id="tab-email" class="settings-tab-content {% if active_tab == 'email' %}active{% endif %}">
+                <div class="settings-section">
+                    <h3>Смена email</h3>
+                    <form method="post" action="{% url 'settings_change_email' %}" class="settings-form">
+                        {% csrf_token %}
+                        
+                        {% if email_form.errors %}
+                            <div class="alert alert-error">
+                                <ul>
+                                    {% for field, errors in email_form.errors.items %}
+                                        {% for error in errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="form-group">
+                            <label for="id_new_email">Новый email</label>
+                            {{ email_form.new_email }}
+                            {% if email_form.new_email.errors %}
+                                <div class="error-text">{{ email_form.new_email.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_password">Пароль для подтверждения</label>
+                            {{ email_form.password }}
+                            {% if email_form.password.errors %}
+                                <div class="error-text">{{ email_form.password.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Изменить email</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<style>
+.settings-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.settings-container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border: 1px solid rgba(30, 41, 59, 0.08);
+    margin-top: 24px;
+    overflow: hidden;
+}
+
+.settings-tabs {
+    display: flex;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 2px solid #e2e8f0;
+    padding: 0;
+    margin: 0;
+}
+
+.settings-tab {
+    flex: 1;
+    padding: 20px 24px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+.settings-tab:hover {
+    background: rgba(30, 41, 59, 0.05);
+    color: #1e293b;
+}
+
+.settings-tab.active {
+    color: #1e293b;
+    border-bottom-color: #1e293b;
+    background: white;
+    font-weight: 600;
+}
+
+.tab-icon {
+    font-size: 1.3em;
+}
+
+.settings-content {
+    padding: 40px;
+}
+
+.settings-tab-content {
+    display: none;
+}
+
+.settings-tab-content.active {
+    display: block;
+}
+
+.settings-form-section {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 2px solid #e2e8f0;
+}
+
+.settings-form-section h4 {
+    color: #1e293b;
+    margin: 0 0 20px 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.settings-section h3 {
+    color: #1e293b;
+    margin: 0 0 24px 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.account-info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #1e293b;
+    min-width: 180px;
+    font-size: 0.95rem;
+}
+
+.info-value {
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.settings-form {
+    max-width: 600px;
+}
+
+.settings-form .form-group {
+    margin-bottom: 24px;
+}
+
+.settings-form .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.settings-form .form-control {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    background: #ffffff;
+    color: #334155;
+}
+
+.settings-form .form-control:focus {
+    outline: none;
+    border-color: #1e293b;
+    box-shadow: 0 0 0 4px rgba(30, 41, 59, 0.1);
+}
+
+.settings-form .form-control:hover {
+    border-color: #cbd5e1;
+}
+
+.form-text {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.875rem;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.error-text {
+    color: #ef4444;
+    font-size: 0.875rem;
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+.settings-form .btn-primary {
+    margin-top: 8px;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showTab(tabName) {
+    document.querySelectorAll('.settings-tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    document.querySelectorAll('.settings-tab').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    document.getElementById('tab-' + tabName).classList.add('active');
+    
+    event.target.closest('.settings-tab').classList.add('active');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Логи консультанта - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="admin-header-content">
+        <h1 class="admin-title">Логи консультанта</h1>
+        <p class="admin-subtitle">Просмотр и управление логами обратной связи</p>
+    </div>
+</div>
+
+<div class="admin-actions-top">
+    {% if file_exists %}
+    <div class="admin-actions-group">
+        <form method="post" action="{% url 'admin_logs_upload' %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" onclick="return confirm('Обновить logs.txt в Gigachat API?')">Обновить логи LLM</button>
+        </form>
+        <a href="{% url 'admin_logs_download' %}" class="btn btn-outline">📥 Скачать logs.txt</a>
+    </div>
+    {% else %}
+    <span class="text-muted">Файл logs.txt не найден. Создайте его, загрузив через форму обратной связи.</span>
+    {% endif %}
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Назад в панель</a>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="logs-container">
+    {% if file_exists %}
+    <div class="logs-header">
+        <div class="logs-header-top">
+            <h3>Содержимое logs.txt</h3>
+            {% if last_updated %}
+            <div class="logs-update-date">
+                <span class="update-label">Последнее обновление базы данных:</span>
+                <span class="update-value">{{ last_updated|date:"d.m.Y H:i" }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="logs-content">
+        <pre>{{ logs_content }}</pre>
+    </div>
+    {% else %}
+    <div class="logs-empty">
+        <p>Файл logs.txt не найден.</p>
+        <p>Файл будет создан автоматически при первой обратной связи от пользователей.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}

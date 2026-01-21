@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - Виртуальный консультант{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="admin-header">
+        <div class="admin-header-content">
+            <h1 class="admin-title">Регистрация</h1>
+            <p class="admin-subtitle">Создайте новый аккаунт</p>
+        </div>
+    </div>
+
+    <div class="auth-container">
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div class="alert alert-error">
+                <ul>
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="id_username">Имя пользователя</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="error-text">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_email">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div class="error-text">{{ form.email.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_first_name">Имя</label>
+            {{ form.first_name }}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_last_name">Фамилия</label>
+            {{ form.last_name }}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_password1">Пароль</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <div class="error-text">{{ form.password1.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_password2">Подтвердите пароль</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <div class="error-text">{{ form.password2.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+        
+        <div class="auth-links">
+            <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+        </div>
+    </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}

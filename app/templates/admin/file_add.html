@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Загрузить файл - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Загрузить файл в Gigachat API</h2>
+    <p class="subtitle">Выберите файл для загрузки в базу данных RAG</p>
+</div>
+
+<div class="form-container">
+    <form method="post" enctype="multipart/form-data" class="admin-form">
+        {% csrf_token %}
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="file">Выберите файл *</label>
+            <input type="file" id="file" name="file" class="form-control" required accept="*/*">
+            <small class="form-text">Поддерживаются все типы файлов</small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Загрузить</button>
+            <a href="{% url 'admin_files' %}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<style>
+    .form-control[type="file"] {
+        padding: 8px;
+        border: 2px solid #e0e0e0;
+        border-radius: 5px;
+        background: white;
+        cursor: pointer;
+    }
+    
+    .form-control[type="file"]:focus {
+        border-color: #334155;
+        box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+    }
+</style>
+{% endblock %}

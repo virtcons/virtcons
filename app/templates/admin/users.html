@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление пользователями - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="admin-header-content">
+        <h1 class="admin-title">Управление пользователями</h1>
+        <p class="admin-subtitle">Список всех пользователей системы</p>
+    </div>
+</div>
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Имя пользователя</th>
+                <th>Email</th>
+                <th>Роль</th>
+                <th>Дата регистрации</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    {% if user.is_administrator %}
+                        <span class="badge badge-admin">Администратор</span>
+                    {% else %}
+                        <span class="badge badge-user">Пользователь</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.created_at|date:"d.m.Y H:i" }}</td>
+                <td>
+                    {% if user.id != request.user.id %}
+                        <a href="{% url 'admin_user_toggle_role' user.id %}" class="btn btn-sm btn-primary">
+                            {% if user.is_administrator %}
+                                Убрать права админа
+                            {% else %}
+                                Назначить админом
+                            {% endif %}
+                        </a>
+                    {% else %}
+                        <span class="text-muted">Вы</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">Пользователи не найдены</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="admin-actions">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Назад в панель</a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
